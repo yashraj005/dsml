@@ -1308,4 +1308,68 @@ print("\n")
 df.to_csv("data_cleaned.csv", index=False)
 print("Cleaned dataset saved as 'data_cleaned.csv'")
 
+----------------------------------------------------------------------------------------------------------------------
+25. Perform Data Cleaning, Data transformation using Python on any data
+set.
+------------------------------------------------------------------------------------------------------------------------
+import pandas as pd
+import numpy as np
+from sklearn.preprocessing import LabelEncoder
 
+# Step 1: Load dataset
+df = pd.read_csv("data.csv")
+print("Original Data:\n", df.head(), "\n")
+
+# Step 2: Dataset info
+print("Dataset Info:")
+print(df.info(), "\n")
+
+# Step 3: Missing values
+print("Missing Values:\n", df.isnull().sum(), "\n")
+
+# Step 4: Handle missing values
+num_cols = df.select_dtypes(include=['int64', 'float64']).columns
+df[num_cols] = df[num_cols].fillna(df[num_cols].mean())
+cat_cols = df.select_dtypes(include=['object']).columns
+df[cat_cols] = df[cat_cols].fillna(df[cat_cols].mode().iloc[0])
+print("After Handling Missing Values:\n", df.head(), "\n")
+
+# Step 5: Remove duplicates
+df = df.drop_duplicates()
+print("After Removing Duplicates:", len(df), "rows\n")
+
+# Step 6: Remove outliers (IQR)
+Q1 = df[num_cols].quantile(0.25)
+Q3 = df[num_cols].quantile(0.75)
+IQR = Q3 - Q1
+df = df[~((df[num_cols] < (Q1 - 1.5 * IQR)) | (df[num_cols] > (Q3 + 1.5 * IQR))).any(axis=1)]
+print("After Removing Outliers:", len(df), "rows\n")
+
+# Step 7: Data Transformation
+
+# Normalization
+df_norm = df.copy()
+for col in num_cols:
+    df_norm[col] = (df[col] - df[col].min()) / (df[col].max() - df[col].min())
+print("Normalized Data:\n", df_norm.head(), "\n")
+
+# Standardization
+df_std = df.copy()
+for col in num_cols:
+    df_std[col] = (df[col] - df[col].mean()) / df[col].std()
+print("Standardized Data:\n", df_std.head(), "\n")
+
+# Categorical Encoding
+df_cat = df.copy()
+le = LabelEncoder()
+for col in cat_cols:
+    df_cat[col] = le.fit_transform(df_cat[col])
+print("Categorically Encoded Data:\n", df_cat.head(), "\n")
+
+# Step 8: Save cleaned datasets
+df.to_csv("cleaned_data.csv", index=False)
+df_norm.to_csv("normalized_data.csv", index=False)
+df_std.to_csv("standardized_data.csv", index=False)
+df_cat.to_csv("encoded_data.csv", index=False)
+
+print("All cleaned and transformed files saved successfully!")
